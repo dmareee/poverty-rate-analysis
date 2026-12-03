@@ -18,7 +18,7 @@ An end-to-end socio-economic data analysis and Business Intelligence project tha
 
 Regional welfare disparities remain a critical policy challenge across Indonesia's archipelago, where economic growth, educational attainment, and access to basic infrastructure vary dramatically between provinces. This repository documents the complete analytical workflow—from raw data quality auditing and locale-format standardization in **Python** to exploratory statistical modeling and executive dashboarding in **Looker Studio**.
 
-![Looker Studio Dashboard Preview](assets/looker_studio_dashboard_preview.png)
+![Looker Studio Dashboard Preview](assets/Poverty_Rate_Patterns.pdf)
 
 ---
 
@@ -90,7 +90,8 @@ The analytical workflow follows a structured 5-stage pipeline implemented in `10
 | **Text-Encoded Numbers** | 8 `object` columns | **0 `object` numeric cols** | Comma-to-dot replacement & `float64` cast |
 | **Extreme Skew / Outliers** | Unbounded fliers across 9 features | **Bounded within IQR** | Winsorized via `clip(lower=lb, upper=ub)` |
 
-![Before vs After IQR Outlier Boxplots](assets/outlier_capping_before_after.png)
+![Before IQR Outlier Boxplots](assets/outlier_capping_before.png)
+![After IQR Outlier Boxplots](assets/outlier_capping_after.png)
 
 ### 4. Exploratory Data Analysis & Correlation Modeling
 - Visualized univariate distributions (histograms with KDE) for core indicators (`Kemiskinan`, `Pengeluaran`, `IPM`, `PDRB`).
