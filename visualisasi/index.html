@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Visualisasi Data Kemiskinan Indonesia</title>
+    <meta name="description" content="Dashboard interaktif visualisasi data kemiskinan Indonesia meliputi korelasi, distribusi kategori, tren tingkat kemiskinan, dan scatter plot analisis multivariabel.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="header-title">Dashboard Kemiskinan</h1>
+                    <p class="header-subtitle">Analisis Data Kemiskinan Indonesia</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="stat-pill">
+                    <span class="stat-dot stat-dot-green"></span>
+                    <span id="totalData">0</span> Data
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-dot stat-dot-blue"></span>
+                    <span id="totalProvinsi">0</span> Provinsi
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Summary Cards -->
+        <section class="summary-cards" id="summaryCards">
+            <div class="card summary-card" style="--delay: 0.1s">
+                <div class="summary-icon summary-icon-red">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                </div>
+                <div class="summary-info">
+                    <span class="summary-label">Rata-rata Kemiskinan</span>
+                    <span class="summary-value" id="avgKemiskinan">-</span>
+                </div>
+            </div>
+            <div class="card summary-card" style="--delay: 0.2s">
+                <div class="summary-icon summary-icon-blue">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="summary-info">
+                    <span class="summary-label">Rata-rata IPM</span>
+                    <span class="summary-value" id="avgIPM">-</span>
+                </div>
+            </div>
+            <div class="card summary-card" style="--delay: 0.3s">
+                <div class="summary-icon summary-icon-green">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="summary-info">
+                    <span class="summary-label">Rata-rata Pengeluaran</span>
+                    <span class="summary-value" id="avgPengeluaran">-</span>
+                </div>
+            </div>
+            <div class="card summary-card" style="--delay: 0.4s">
+                <div class="summary-icon summary-icon-purple">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div class="summary-info">
+                    <span class="summary-label">Kemiskinan Tinggi</span>
+                    <span class="summary-value" id="highPoverty">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Correlation Heatmap -->
+        <section class="chart-section" id="sectionKorelasi">
+            <div class="section-header">
+                <div class="section-badge">01</div>
+                <div>
+                    <h2 class="section-title">Korelasi Antar Kolom</h2>
+                    <p class="section-desc">Heatmap korelasi Pearson antar variabel numerik dataset kemiskinan</p>
+                </div>
+            </div>
+            <div class="card chart-card glass-card">
+                <div class="chart-toolbar">
+                    <div class="toolbar-info">
+                        <span class="toolbar-badge">Heatmap</span>
+                        <span class="toolbar-text">Pearson Correlation Matrix</span>
+                    </div>
+                </div>
+                <div class="heatmap-container" id="heatmapContainer">
+                    <canvas id="heatmapCanvas"></canvas>
+                </div>
+                <div class="heatmap-legend" id="heatmapLegend">
+                    <span class="legend-label">-1.0</span>
+                    <div class="legend-gradient"></div>
+                    <span class="legend-label">+1.0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Bar Chart - Distribusi Klasifikasi -->
+        <section class="chart-section" id="sectionDistribusi">
+            <div class="section-header">
+                <div class="section-badge">02</div>
+                <div>
+                    <h2 class="section-title">Distribusi Kategori Kemiskinan</h2>
+                    <p class="section-desc">Perbandingan jumlah kabupaten/kota berdasarkan klasifikasi kemiskinan per provinsi</p>
+                </div>
+            </div>
+            <div class="chart-grid-2">
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-green">Bar Chart</span>
+                            <span class="toolbar-text">Distribusi per Provinsi</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper chart-wrapper-tall">
+                        <canvas id="barDistribusiChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-purple">Donut</span>
+                            <span class="toolbar-text">Proporsi Keseluruhan</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="donutChart"></canvas>
+                    </div>
+                    <div class="donut-stats" id="donutStats"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Line Chart - Pola Kemiskinan Tinggi -->
+        <section class="chart-section" id="sectionLineChart">
+            <div class="section-header">
+                <div class="section-badge">03</div>
+                <div>
+                    <h2 class="section-title">Pola Kemiskinan Tinggi</h2>
+                    <p class="section-desc">Analisis daerah dengan tingkat kemiskinan tertinggi dan perbandingan variabel terkait</p>
+                </div>
+            </div>
+            <div class="card chart-card glass-card">
+                <div class="chart-toolbar">
+                    <div class="toolbar-info">
+                        <span class="toolbar-badge toolbar-badge-orange">Line Chart</span>
+                        <span class="toolbar-text">Top 30 Daerah Kemiskinan Tertinggi</span>
+                    </div>
+                    <div class="toolbar-controls">
+                        <button class="toolbar-btn active" data-metric="all" id="btnAll">Semua</button>
+                        <button class="toolbar-btn" data-metric="kemiskinan" id="btnKemiskinan">Kemiskinan</button>
+                        <button class="toolbar-btn" data-metric="ipm" id="btnIPM">IPM</button>
+                        <button class="toolbar-btn" data-metric="pengeluaran" id="btnPengeluaran">Pengeluaran</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper chart-wrapper-wide">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Scatter Plots -->
+        <section class="chart-section" id="sectionScatter">
+            <div class="section-header">
+                <div class="section-badge">04</div>
+                <div>
+                    <h2 class="section-title">Scatter Plot Korelasi</h2>
+                    <p class="section-desc">Pemetaan korelasi antara Kemiskinan, Pengeluaran, IPM, dan PDRB</p>
+                </div>
+            </div>
+            <div class="scatter-grid">
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-cyan">Scatter</span>
+                            <span class="toolbar-text">Kemiskinan vs Pengeluaran</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="scatterKemiskinanPengeluaran"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-pink">Scatter</span>
+                            <span class="toolbar-text">Kemiskinan vs IPM</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="scatterKemiskinanIPM"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-amber">Scatter</span>
+                            <span class="toolbar-text">Kemiskinan vs PDRB</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="scatterKemiskinanPDRB"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card glass-card">
+                    <div class="chart-toolbar">
+                        <div class="toolbar-info">
+                            <span class="toolbar-badge toolbar-badge-lime">Scatter</span>
+                            <span class="toolbar-text">IPM vs PDRB</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="scatterIPMPDRB"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>Dashboard Visualisasi Data Kemiskinan Indonesia &mdash; Ujikom LSP 2026</p>
+            <p class="footer-sub">Damar Syarafi &bull; 10122310</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
